@@ -1,19 +1,48 @@
-# Computer vision portfolio
-David Hany Wisa, Egyptian Chinese University
+# Computer vision projects
+**David Hany Wisa** · Computer Science, Egyptian Chinese University
 
-[Open the six-page portfolio](portfolio.pdf) · [Download the Python samples](samples.zip)
+[Interactive portfolio](https://davidhany1.github.io/computer-vision-portfolio/) · [Eight-page PDF](portfolio.pdf) · [Python samples](samples.zip) · [Research proposal](https://davidhany1.github.io/computer-vision-portfolio/#proposal)
 
-| Project | Method | Evidence |
-| --- | --- | --- |
-| Panorama | Harris corners, SIFT descriptors and RANSAC | 130 of 185 pairs fit one homography at a 0.75 ratio threshold |
-| MotionLab | Lucas–Kanade and Mean Shift | 299 synthetic updates per tracker and a blank-frame loss test |
-| SmartDesk | YOLO11n and time-based filtering | Alert on at 8.0 s and off at 16.5 s on a controlled clip |
-| Air Sketch | Hand landmarks and separate pen thresholds | Two photo tests and simulated strokes |
+## How can four matches give a wrong answer?
 
-[Live site](https://davidhany1.github.io/computer-vision-portfolio/)
+![Four ORB correspondences between a harbor and a street](mismatch.jpg)
 
-Open index.html in a browser for the interactive comparison and motion replays. The measurements describe these examples only.
+All four ORB matches fit a single homography, even though the images show different places. Four pairs in general position are enough to fit that model. A 100% inlier rate therefore gives little assurance when there are only four candidates.
 
+I tested the two original harbor views and four real frames from a street camera. For each of the three methods, I compared every unordered pair once per ratio setting. This gives seven same-scene pairs and eight different-scene pairs per method. Counts pool method decisions on the same pairs, so the observations are correlated.
+
+| Lowe ratio | Minimum inliers | Different scenes accepted | Same scene accepted |
+|---|---:|---:|---:|
+| 0.75 | 4 | 17/24 | 21/21 |
+| 0.75 | 10 | 0/24 | 21/21 |
+| 0.90 | 4 | 23/24 | 21/21 |
+| 0.90 | 10 | 3/24 | 21/21 |
+
+The two thresholds are illustrative. These locations look very different, and the street camera stays fixed. A study of similar entrances on unseen routes would be a stronger test. [Results CSV](scene_results.csv) · [Reproduction code](scene_test.py)
+
+## Reproduce the scene test
+
+Use Python 3.12 with NumPy and OpenCV 4.13. Run these commands from the repository root or extracted samples folder.
+
+```sh
+python3 -m pip install numpy opencv-python==4.13.0.92
+python3 scene_test.py
+```
+
+The four grayscale frames come from [OpenCV vtest.avi](https://github.com/opencv/opencv/blob/4.x/samples/data/vtest.avi). To extract them again, pass the video path as the first argument. Frames are zero-indexed. Each input is 800 pixels wide. Matching uses the same feature pipeline as benchmark.py, with a 3-pixel RANSAC tolerance. A missing or invalid homography counts as zero inliers.
+
+## Project demos
+
+| Project | What to look for |
+|---|---|
+| [Image stitching](https://davidhany1.github.io/computer-vision-portfolio/panorama.mp4) | How candidate pairs become one panorama |
+| [MotionLab](https://davidhany1.github.io/computer-vision-portfolio/motion.mp4) | A pedestrian tracked in recorded footage |
+| [SmartDesk](https://davidhany1.github.io/computer-vision-portfolio/smartdesk.mp4) | Timing on a controlled phone photo replay |
+| [Air Sketch](https://davidhany1.github.io/computer-vision-portfolio/airsketch.mp4) | Landmark tests on two photos followed by simulated strokes |
+
+<img src="harbor.jpg" alt="Stitched harbor panorama" width="51%"> <img src="pedestrian.jpg" alt="Tracking one pedestrian" width="38%">
+
+## Running the individual projects
 
 Run commands from the extracted directory in a Python 3.12 environment. These are selected modules and experiments. Model weights, full GUIs for MotionLab and SmartDesk, and personal camera data are excluded.
 
